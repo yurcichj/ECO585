@@ -1,0 +1,106 @@
+---
+title: "ECO585"
+author: "Jude Yurcich"
+date: "`r Sys.Date()`"
+site: bookdown::bookdown_site
+output:
+  bookdown::html_book:
+    split_by: section
+---
+
+```{r data and dummies, include=FALSE}
+library (fixest)
+library(modelsummary)
+
+baseball_data <- read.csv("C:/Users/fearo/OneDrive/Documents/GitHub/appliedeconometrics585/pitching_salary_merged_sample.csv")
+
+baseball_data$sticky_stuff_pitchers <- as.integer(baseball_data$Name %in% c("Hector Santiago", "Caleb Smith", "Gerrit Cole", "Jameson Taillon", "Tyler Glasnow", "James Karinchak", "Trevor Bauer", "James Kaprielian", "Garrett Richards", "Dylan Cease", "Walker Buehler"))
+
+baseball_data$post_2021 <- as.integer(baseball_data$season > 2021)
+```
+
+```{r regressions, include=FALSE}
+sticky_model <- lm(log_salary ~ sticky_stuff_pitchers * post_2021, data = baseball_data)
+
+summary(sticky_model)
+
+sticky_model2 <- lm(log_salary ~ sticky_stuff_pitchers * post_2021 +IP + ERA + WHIP + SO9 + SO/W, data = baseball_data)
+
+summary(sticky_model2)
+
+sticky_model3 <- lm(log_salary ~ sticky_stuff_pitchers * post_2021 + IP + ERA + WHIP + SO9 + SO/W + pct_xwoba + pct_hard_hit_percent + pct_xera, data = baseball_data)
+
+summary(sticky_model3)
+
+sticky_modelrobust <- feols(log_salary ~ sticky_stuff_pitchers * post_2021 + IP + ERA + WHIP + SO9 + SO/W + pct_xwoba + pct_hard_hit_percent + pct_xera | Name + season,
+                 data = baseball_data,
+                 cluster = ~Name)
+summary(sticky_modelrobust)
+
+```
+#
+```{r table 1, echo = FALSE}
+cm <- c(
+  "sticky_stuff_pitchers:post_2021" = "Sticky Stuff × Post-2021",
+  "sticky_stuff_pitchers"           = "Sticky Stuff Pitcher",
+  "post_2021"                       = "Post-2021",
+  "IP"                              = "Innings Pitched",
+  "ERA"                             = "ERA",
+  "WHIP"                            = "WHIP",
+  "SO9"                             = "Strikeouts per 9",
+  "SO.W"                            = "Strikeout-to-Walk Ratio",
+  "pct_xwoba"                       = "xwOBA Percentile",
+  "pct_hard_hit_percent"            = "Hard-Hit % Percentile",
+  "pct_xera"                        = "xERA Percentile",
+  "(Intercept)"                     = "Intercept"
+)
+
+modelsummary(
+  sticky_model,
+  vcov = ~Name,
+  stars = TRUE,
+  coef_map = cm,
+  gof_omit = "IC|Log|F|RMSE"
+)
+```
+#
+```{r table 2, echo=FALSE}
+modelsummary(
+  sticky_model2,
+  vcov = ~Name,
+  stars = TRUE,
+  coef_map = cm,
+  gof_omit = "IC|Log|F|RMSE"
+)
+```
+#
+```{r table 3, echo=FALSE}
+
+modelsummary(
+  sticky_model3,
+  vcov = ~Name,
+  stars = TRUE,
+  coef_map = cm,
+  gof_omit = "IC|Log|F|RMSE"
+)
+```
+#
+```{r table last, echo=FALSE}
+
+# Put models in a named list for column headers
+models <- list(
+  "Base Model" = sticky_model,
+  "With Basic Stats" = sticky_model2,
+  "With Advanced Percentile Stats" = sticky_model3,
+  "Robust Model" = sticky_modelrobust
+)
+
+# Generate the table
+modelsummary(
+  models,
+  vcov = ~Name, # Cluster standard errors at the unit/group level
+  stars = TRUE,    # Add significance stars (*, **, ***)
+  coef_map = cm,
+  )
+  gof_omit = "AIC|BIC|Log.Lik|RMSE"
+```
