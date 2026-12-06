@@ -9,29 +9,39 @@ output:
 ---
 
 ```{r data and dummies, include=FALSE}
-library (fixest)
-library(modelsummary)
 
+#extracts necessary libraries
+library (fixest)
+library (modelsummary)
+
+# reads data
 baseball_data <- read.csv("C:/Users/fearo/OneDrive/Documents/GitHub/appliedeconometrics585/pitching_salary_merged_sample.csv")
 
+#creates dummy variable for cheating pitchers
 baseball_data$sticky_stuff_pitchers <- as.integer(baseball_data$Name %in% c("Hector Santiago", "Caleb Smith", "Gerrit Cole", "Jameson Taillon", "Tyler Glasnow", "James Karinchak", "Trevor Bauer", "James Kaprielian", "Garrett Richards", "Dylan Cease", "Walker Buehler"))
 
+#creates dummy variable for after 2021
 baseball_data$post_2021 <- as.integer(baseball_data$season > 2021)
 ```
 
 ```{r regressions, include=FALSE}
+
+#barebones model with summary
 sticky_model <- lm(log_salary ~ sticky_stuff_pitchers * post_2021, data = baseball_data)
 
 summary(sticky_model)
 
+#model with basic stats and summary
 sticky_model2 <- lm(log_salary ~ sticky_stuff_pitchers * post_2021 +IP + ERA + WHIP + SO9 + SO/W, data = baseball_data)
 
 summary(sticky_model2)
 
+#model with more stats and summary
 sticky_model3 <- lm(log_salary ~ sticky_stuff_pitchers * post_2021 + IP + ERA + WHIP + SO9 + SO/W + pct_xwoba + pct_hard_hit_percent + pct_xera, data = baseball_data)
 
 summary(sticky_model3)
 
+#third model with robustness checks and summary
 sticky_modelrobust <- feols(log_salary ~ sticky_stuff_pitchers * post_2021 + IP + ERA + WHIP + SO9 + SO/W + pct_xwoba + pct_hard_hit_percent + pct_xera | Name + season,
                  data = baseball_data,
                  cluster = ~Name)
