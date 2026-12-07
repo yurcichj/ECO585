@@ -8,7 +8,7 @@ output:
     split_by: section
 ---
 
-```{r data and dummies, include=FALSE}
+```{r data, dummies, and descriptive stats, include=FALSE}
 
 #extracts necessary libraries
 library (fixest)
@@ -22,6 +22,9 @@ baseball_data$sticky_stuff_pitchers <- as.integer(baseball_data$Name %in% c("Hec
 
 #creates dummy variable for after 2021
 baseball_data$post_2021 <- as.integer(baseball_data$season > 2021)
+
+#summary stats
+summary(baseball_data)
 ```
 
 ```{r regressions, include=FALSE}
