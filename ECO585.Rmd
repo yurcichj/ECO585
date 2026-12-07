@@ -14,6 +14,7 @@ output:
 library (fixest)
 library (modelsummary)
 library (dplyr)
+library (Counterfactual)
 
 # reads data
 baseball_data <- read.csv("C:/Users/fearo/OneDrive/Documents/GitHub/appliedeconometrics585/pitching_salary_merged_sample.csv")
@@ -42,7 +43,7 @@ sticky_model3 <- lm(log_salary ~ sticky_stuff_pitchers * post_2021 + IP + ERA + 
 
 summary(sticky_model3)
 
-#third model with robustness checks and summary
+#third model with robustness checks and summary (after this chunk, must knit to see results)
 sticky_modelrobust <- feols(log_salary ~ sticky_stuff_pitchers * post_2021 + IP + ERA + WHIP + SO9 + SO/W + pct_xwoba + pct_hard_hit_percent + pct_xera | Name + season,
                  data = baseball_data,
                  cluster = ~Name)
