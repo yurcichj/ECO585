@@ -14,7 +14,6 @@ output:
 library (fixest)
 library (modelsummary)
 library (dplyr)
-library (Counterfactual)
 
 # reads data
 baseball_data <- read.csv("C:/Users/fearo/OneDrive/Documents/GitHub/appliedeconometrics585/pitching_salary_merged_sample.csv")
