@@ -14,6 +14,7 @@ output:
 library (fixest)
 library (modelsummary)
 library (dplyr)
+library(knitr)
 
 # reads data
 baseball_data <- read.csv("C:/Users/fearo/OneDrive/Documents/GitHub/appliedeconometrics585/pitching_salary_merged_sample.csv")
@@ -129,3 +130,33 @@ baseball_data |>
     fmt = 2
   )
 ```
+#
+```{r counterfactual, echo=FALSE}
+b <- coef(sticky_model)
+b0 <- b[["(Intercept)"]]
+b1 <- b[["sticky_stuff_pitchers"]]
+b2 <- b[["post_2021"]]
+b3 <- b[["sticky_stuff_pitchers:post_2021"]]
+
+did_tab <- tibble(
+  Group = c("Control pitchers", "Sticky stuff pitchers",
+            "Difference (treated - control)"),
+  `Pre-2022` = c(b0, b0 + b1, b1),
+  `Post-2021` = c(b0 + b2, b0 + b1 + b2 + b3, b1 + b3),
+  Change = c(b2, b2 + b3, b3)
+)
+
+kable(did_tab, digits = 3,
+      caption = "Mean log salary: difference-in-differences (DiD = bottom-right cell)")
+
+cf_tab <- tibble(
+  Outcome = c("Actual (treated, post)",
+              "Counterfactual (treated, post, no treatment)",
+              "Effect (actual - counterfactual)"),
+  `Log salary` = c(b0 + b1 + b2 + b3, b0 + b1 + b2, b3),
+  `Salary ($)` = c(exp(b0 + b1 + b2 + b3), exp(b0 + b1 + b2), NA)
+)
+
+kable(cf_tab, digits = 3)
+```
+
