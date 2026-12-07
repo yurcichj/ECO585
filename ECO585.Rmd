@@ -8,11 +8,12 @@ output:
     split_by: section
 ---
 
-```{r data, dummies, and descriptive stats, include=FALSE}
+```{r data and dummies, include=FALSE}
 
 #extracts necessary libraries
 library (fixest)
 library (modelsummary)
+library (dplyr)
 
 # reads data
 baseball_data <- read.csv("C:/Users/fearo/OneDrive/Documents/GitHub/appliedeconometrics585/pitching_salary_merged_sample.csv")
@@ -22,9 +23,6 @@ baseball_data$sticky_stuff_pitchers <- as.integer(baseball_data$Name %in% c("Hec
 
 #creates dummy variable for after 2021
 baseball_data$post_2021 <- as.integer(baseball_data$season > 2021)
-
-#summary stats
-summary(baseball_data)
 ```
 
 ```{r regressions, include=FALSE}
@@ -116,4 +114,18 @@ modelsummary(
   coef_map = cm,
   )
   gof_omit = "AIC|BIC|Log.Lik|RMSE"
+```
+#
+```{r summary stats, echo=FALSE}
+baseball_data |>
+  select(ERA, WHIP,
+         `Innings Pitched` = IP,
+         `Strikeouts per 9` = SO9,
+         `Strikeout-to-Walk Ratio` = SO.W) |>
+  datasummary(
+    ERA + WHIP + `Innings Pitched` + `Strikeouts per 9` + `Strikeout-to-Walk Ratio` ~
+      N + Mean + SD + Min + Median + Max,
+    data = _,
+    fmt = 2
+  )
 ```
